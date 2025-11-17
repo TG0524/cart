@@ -1,36 +1,161 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ХӨЗӨР (Khözör) - Mongolian Card Game
 
-## Getting Started
+A production-ready multiplayer Mongolian Khözör card game web application with real-time gameplay, team mode, and variable hand sizes.
 
-First, run the development server:
+## Features
+
+- **Authentic Mongolian Khözör**: 40-card deck (2, 3, 7-A, no 4, 5, 6)
+- **Variable Hand Size**: 7 cards (2 players), 6 cards (3-4 players), 5 cards (5-6 players)
+- **Team Mode**: 2v2 gameplay with strategic partnerships
+- **Trump System**: Trump suit determined by bottom card of stock
+- **Real-time Multiplayer**: Socket.IO for instant game updates
+- **Bot Players**: Play against AI opponents
+- **Clean UI**: Tailwind CSS + shadcn/ui components
+- **Mongolian Language**: Full Mongolian UI translations
+
+## Tech Stack
+
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS 4, shadcn/ui
+- **State Management**: Zustand
+- **Real-time**: Socket.IO
+- **Database**: Prisma + PostgreSQL (Supabase)
+- **Testing**: Vitest + React Testing Library
+
+## Setup
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure Database
+
+Update `.env` with your Supabase PostgreSQL connection:
+
+```env
+DATABASE_URL="postgresql://user:password@host:5432/database?schema=public"
+NEXT_PUBLIC_WS_URL="http://localhost:3000"
+```
+
+### 3. Initialize Database
+
+```bash
+npx prisma migrate dev --name init
+npx prisma generate
+```
+
+### 4. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Game Rules
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Basic Gameplay
 
-## Learn More
+1. **Attack Phase**: Attacker plays one or more cards
+2. **Defend Phase**: Defender must cover each attack card with:
+   - Higher card of same suit, OR
+   - Any trump card (if attack is non-trump), OR
+   - Higher trump (if attack is trump)
+3. **Pickup**: If defender cannot defend, they pick up all table cards
+4. **Cleanup**: After successful defense or pickup, players draw from stock
 
-To learn more about Next.js, take a look at the following resources:
+### Trump (Хөзөр)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Trump suit is determined by the bottom card of the stock pile
+- Trump cards beat all non-trump cards
+- Trump vs trump requires higher rank
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Winning
 
-## Deploy on Vercel
+- Players who empty their hand (when stock is empty) join the winner order
+- Last player remaining is the "дуррак" (fool)
+- In team mode, both team members must finish before opponents
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+huzur-web/
+├── src/
+│   ├── app/              # Next.js pages
+│   │   ├── page.tsx      # Landing page
+│   │   └── room/[code]/  # Game room
+│   ├── components/       # React components
+│   │   ├── CardView.tsx
+│   │   ├── Hand.tsx
+│   │   ├── Table.tsx
+│   │   └── TrumpBadge.tsx
+│   ├── game/            # Game engine
+│   │   ├── engine.ts    # Core game logic
+│   │   ├── engine.test.ts
+│   │   └── validate.ts  # Zod schemas
+│   ├── store/           # Zustand stores
+│   │   └── gameStore.ts
+│   └── i18n/            # Translations
+│       ├── mn.json
+│       └── en.json
+├── server/              # Socket.IO server
+│   ├── index.ts
+│   └── socket.ts
+└── prisma/
+    └── schema.prisma    # Database schema
+```
+
+## Testing
+
+Run tests:
+
+```bash
+npm test
+```
+
+## Deployment
+
+### Database (Supabase)
+
+1. Create a Supabase project
+2. Copy the PostgreSQL connection string
+3. Update `DATABASE_URL` in `.env`
+4. Run migrations: `npx prisma migrate deploy`
+
+### Application
+
+**Option 1: Railway/Fly.io** (Recommended for Socket.IO)
+
+```bash
+npm run build
+npm start
+```
+
+**Option 2: Vercel + Separate Socket.IO Server**
+
+- Deploy Next.js app on Vercel
+- Deploy Socket.IO server separately on Railway/Fly.io
+- Update `NEXT_PUBLIC_WS_URL` to point to Socket.IO server
+
+## Development
+
+### Add shadcn/ui Components
+
+```bash
+npx shadcn@latest add button
+npx shadcn@latest add card
+```
+
+### Database Changes
+
+```bash
+# Edit prisma/schema.prisma
+npx prisma migrate dev --name your_migration_name
+npx prisma generate
+```
+
+## License
+
+MIT

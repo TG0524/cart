@@ -1,0 +1,21 @@
+{
+  "title": "KHÖZÖR",
+  "createRoom": "Create Room",
+  "joinRoom": "Join Room",
+  "teamMode": "Team Mode (2v2)",
+  "startGame": "Start Game",
+  "attack": "Attack",
+  "defend": "Defend",
+  "pickup": "Pick Up",
+  "pass": "Pass",
+  "trump": "TRUMP",
+  "spades": "Spades",
+  "hearts": "Hearts",
+  "diamonds": "Diamonds",
+  "clubs": "Clubs",
+  "waiting": "Waiting...",
+  "yourTurn": "Your Turn",
+  "roomCode": "Room Code",
+  "copyLink": "Copy Link",
+  "players": "Players"
+}

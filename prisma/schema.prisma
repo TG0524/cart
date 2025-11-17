@@ -1,0 +1,65 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+  players   Player[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  token     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Room {
+  id         String     @id @default(cuid())
+  code       String     @unique
+  status     RoomStatus @default(LOBBY)
+  maxPlayers Int        @default(4)
+  teamMode   Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+  players    Player[]
+  matches    Match[]
+}
+
+enum RoomStatus {
+  LOBBY
+  PLAYING
+  FINISHED
+}
+
+model Player {
+  id     String  @id @default(cuid())
+  roomId String
+  userId String
+  seat   Int
+  team   Int?
+  isHost Boolean @default(false)
+  room   Room    @relation(fields: [roomId], references: [id])
+  user   User    @relation(fields: [userId], references: [id])
+}
+
+model Match {
+  id         String    @id @default(cuid())
+  roomId     String
+  deckSeed   String
+  trumpSuit  String
+  handSize   Int
+  stateJson  Json
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+  room       Room      @relation(fields: [roomId], references: [id])
+}
